@@ -1,0 +1,39 @@
+{
+ "repo": "ochagwu-voice-debt-book",
+ "name": "OCHAGWU Voice Debt Book",
+ "short": "Voice Debt Book",
+ "pkg": "com.ochagwu.voicedebtbook",
+ "ident": "OCHAGWU.OCHAGWUVoiceDebtBook",
+ "exe": "OchagwuVoiceDebtBook",
+ "color": "#15803d",
+ "color2": "#f59e0b",
+ "tag": "Who owes me \u2014 confirmed by the debtor, with a receipt both sides can keep.",
+ "cat": "Productivity / Finance (record only)",
+ "feats": [
+  "Record credit sales by voice-note style text",
+  "Debtor confirmation code + confirmed status",
+  "Repayments and remaining balance",
+  "Polite reminder text ready to copy/send",
+  "Portable repayment history export",
+  "Record only \u2014 no lending, no shaming"
+ ],
+ "fields": [
+  [
+   "debt",
+   "Debt",
+   "e.g. Mama Ngozi goods 18000 pay Friday"
+  ],
+  [
+   "repayment",
+   "Repayment",
+   "e.g. Mama Ngozi paid 5000"
+  ],
+  [
+   "confirm",
+   "Debtor confirmation",
+   "Name + code they confirmed with"
+  ]
+ ],
+ "core": "\nfunction balances(entries){const out={};for(const e of entries){const m=String(e).match(/^(.+?)\\s+(?:goods|debt|paid)\\s+(\\d[\\d,]*)/i);if(!m)continue;const name=m[1].trim(),n=parseInt(m[2].replace(/,/g,''));out[name]=(out[name]||0)+(/paid/i.test(e)?-n:n);}return out;}\nfunction reminder(name,amount){return 'Good day '+name+', gentle reminder: balance na NGN '+amount.toLocaleString()+'. Thank you \u2014 abeg confirm when you fit pay.';}\nfunction confirmCode(name,amount){let h=0;for(const c of name+amount)h=(h*33+c.charCodeAt(0))>>>0;return String(1000+(h%9000));}\n",
+ "tests": "assert.strictEqual(C.balances(['Mama Ngozi goods 18000','Mama Ngozi paid 5000'])['Mama Ngozi'],13000);assert.ok(C.reminder('Ada',5000).includes('5,000'));assert.strictEqual(C.confirmCode('Ada',5000).length,4);"
+}

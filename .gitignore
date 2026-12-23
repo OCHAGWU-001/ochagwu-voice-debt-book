@@ -1,0 +1,3 @@
+builds/
+*.keystore
+__pycache__/
