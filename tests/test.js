@@ -1,3 +1,19 @@
 const assert=require('assert');const C=require('../core.js');
-assert.strictEqual(C.balances(['Mama Ngozi goods 18000','Mama Ngozi paid 5000'])['Mama Ngozi'],13000);assert.ok(C.reminder('Ada',5000).includes('5,000'));assert.strictEqual(C.confirmCode('Ada',5000).length,4);
-console.log('ALL TESTS PASS');
+let n=0;const eq=(a,b)=>{assert.strictEqual(a,b);n++;};const ok=v=>{assert.ok(v);n++;};
+// Original behaviour
+eq(C.balances(['Mama Ngozi goods 18000','Mama Ngozi paid 5000'])['Mama Ngozi'],13000);
+ok(C.reminder('Ada',5000).includes('5,000'));
+eq(C.confirmCode('Ada',5000).length,4);
+// Edge cases added 2026-12-24
+eq(C.balances(['Paidman goods 5000'])['Paidman'],5000); // name containing "paid" must not flip sign
+eq(C.balances(['Ada PAID 2000','Ada goods 5000'])['Ada'],3000); // keyword case-insensitive
+eq(C.balances(['Bala debt 1,500.50'])['Bala'],1500.5); // commas + kobo decimals preserved
+eq(C.balances(['Bala goods 100.25','Bala paid 0.25'])['Bala'],100); // exact 2dp arithmetic
+eq(C.balances(['Ada goods 1000','Ada paid 1500'])['Ada'],-500); // overpayment goes negative (credit)
+eq(Object.keys(C.balances(['no keyword here','Ada goods',''])).length,0); // unparseable entries skipped
+eq(C.balances([]).Ada,undefined);
+eq(C.balances(null).Ada,undefined); // null-safe
+eq(C.confirmCode('Ada',5000),C.confirmCode('Ada',5000)); // deterministic
+ok(/^\d{4}$/.test(C.confirmCode('Mama Ngozi',13000)));
+ok(C.reminder('Bala',1500).includes('Bala'));
+console.log('ALL TESTS PASS ('+n+' assertions)');
