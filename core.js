@@ -4,7 +4,7 @@
 function balances(entries){
   const out={};
   for(const e of entries||[]){
-    const m=String(e).match(/^(.+?)\s+(goods|debt|paid)\s+(\d[\d,]*(?:\.\d{1,2})?)/i);
+    const m=String(e).match(/^(.+?)\s+(goods|debt|paid)\s+(\d+(?:\.\d{1,2})?|\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?)(?![\d,])(?!\.\d)/i);
     if(!m)continue;
     const name=m[1].trim();
     const n=parseFloat(m[3].replace(/,/g,''));

@@ -16,4 +16,9 @@ eq(C.balances(null).Ada,undefined); // null-safe
 eq(C.confirmCode('Ada',5000),C.confirmCode('Ada',5000)); // deterministic
 ok(/^\d{4}$/.test(C.confirmCode('Mama Ngozi',13000)));
 ok(C.reminder('Bala',1500).includes('Bala'));
+// Edge cases added 2026-12-25: malformed amounts are skipped, never silently misread.
+eq(C.balances(['Ada goods 1,00']).Ada,undefined); // bad comma grouping, not 100
+eq(C.balances(['Ada goods 12,34,567']).Ada,undefined);
+eq(C.balances(['Ada goods 100.255']).Ada,undefined); // extra decimals, not truncated to 100.25
+eq(C.balances(['Ada goods 1,000,000'])['Ada'],1000000); // proper grouping still works
 console.log('ALL TESTS PASS ('+n+' assertions)');
