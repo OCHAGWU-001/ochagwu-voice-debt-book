@@ -21,4 +21,9 @@ eq(C.balances(['Ada goods 1,00']).Ada,undefined); // bad comma grouping, not 100
 eq(C.balances(['Ada goods 12,34,567']).Ada,undefined);
 eq(C.balances(['Ada goods 100.255']).Ada,undefined); // extra decimals, not truncated to 100.25
 eq(C.balances(['Ada goods 1,000,000'])['Ada'],1000000); // proper grouping still works
+// Edge cases added 2026-12-26: same customer, different capitalisation/spacing = one account.
+eq(C.balances(['Ada goods 5000','ada paid 2000'])['Ada'],3000);
+eq(Object.keys(C.balances(['Ada goods 5000','ADA paid 2000'])).length,1);
+eq(C.balances(['Mama  Ngozi goods 18000','Mama Ngozi paid 5000'])['Mama Ngozi'],13000);
+eq(C.balances(['Bala goods 1000','Bala Musa goods 500'])['Bala'],1000); // different customers stay separate
 console.log('ALL TESTS PASS ('+n+' assertions)');

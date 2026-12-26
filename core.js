@@ -2,17 +2,22 @@
 // Entry format: "<name> goods|debt|paid <amount>" e.g. "Mama Ngozi goods 18,000".
 // Amounts may carry commas and kobo decimals ("1,500.50"); balances keep 2dp precision.
 function balances(entries){
-  const out={};
+  const out={};const display={};
   for(const e of entries||[]){
     const m=String(e).match(/^(.+?)\s+(goods|debt|paid)\s+(\d+(?:\.\d{1,2})?|\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?)(?![\d,])(?!\.\d)/i);
     if(!m)continue;
-    const name=m[1].trim();
+    const name=m[1].replace(/\s+/g,' ').trim();
     const n=parseFloat(m[3].replace(/,/g,''));
     if(!name||!Number.isFinite(n))continue;
+    // Same customer typed with different capitalisation/spacing is one ledger
+    // account; keep the first-seen spelling as the display name.
+    const key=name.toLowerCase();
+    if(!display[key])display[key]=name;
+    const account=display[key];
     // Sign comes from the matched keyword only, never from the customer's name
     // (a name containing "paid" must not turn a goods entry into a payment).
     const signed=m[2].toLowerCase()==='paid'?-n:n;
-    out[name]=Math.round(((out[name]||0)+signed)*100)/100;
+    out[account]=Math.round(((out[account]||0)+signed)*100)/100;
   }
   return out;
 }
